@@ -1,0 +1,148 @@
+{
+  "name": "Example AI control policy",
+  "version": "1.0.0",
+  "note": "Illustrative policy for a portfolio project. Reference mappings are indicative, not a compliance assessment. Edit the rules to match your own standard.",
+  "rules": [
+    {
+      "id": "ID-001",
+      "title": "System has an accountable owner",
+      "tiers": ["low", "medium", "high"],
+      "path": "owner",
+      "check": "email",
+      "severity": "high",
+      "remediation": "Set 'owner' to the email address of the person or team accountable for this system.",
+      "references": ["ISO/IEC 27001:2022 Annex A 5.2 (Information security roles and responsibilities)"]
+    },
+    {
+      "id": "LOG-001",
+      "title": "Prompts and responses are audit logged",
+      "tiers": ["low", "medium", "high"],
+      "path": "controls.audit_logging_enabled",
+      "check": "is_true",
+      "severity": "critical",
+      "remediation": "Log every prompt and response with a UTC timestamp and model name, then set audit_logging_enabled to true.",
+      "references": ["ISO/IEC 27001:2022 Annex A 8.15 (Logging)"]
+    },
+    {
+      "id": "TOK-001",
+      "title": "Output length is capped",
+      "tiers": ["low", "medium", "high"],
+      "path": "controls.max_tokens_limit",
+      "check": "int_between",
+      "params": {"min": 1, "max": 4096},
+      "severity": "high",
+      "remediation": "Set max_tokens_limit to a whole number between 1 and 4096 and enforce it in the application.",
+      "references": ["OWASP LLM10:2025 Unbounded Consumption"]
+    },
+    {
+      "id": "PII-001",
+      "title": "Personal data is redacted from outputs",
+      "tiers": ["low", "medium", "high"],
+      "when": {"path": "data.contains_pii", "equals": true},
+      "path": "controls.pii_redaction_active",
+      "check": "is_true",
+      "severity": "critical",
+      "remediation": "Add output redaction (for example Microsoft Presidio) and set pii_redaction_active to true.",
+      "references": [
+        "ISO/IEC 27001:2022 Annex A 5.34 (Privacy and protection of PII)",
+        "OWASP LLM02:2025 Sensitive Information Disclosure"
+      ]
+    },
+    {
+      "id": "INJ-001",
+      "title": "Prompt injection filter is active",
+      "tiers": ["medium", "high"],
+      "path": "controls.prompt_injection_filter",
+      "check": "is_true",
+      "severity": "high",
+      "remediation": "Screen user input for instruction-override attempts before it reaches the model and set prompt_injection_filter to true.",
+      "references": ["OWASP LLM01:2025 Prompt Injection"]
+    },
+    {
+      "id": "ACC-001",
+      "title": "Access is role-based",
+      "tiers": ["medium", "high"],
+      "path": "controls.access_control",
+      "check": "one_of",
+      "params": {"values": ["rbac", "abac"]},
+      "severity": "high",
+      "remediation": "Restrict who can use the system with role-based or attribute-based access control and set access_control to 'rbac' or 'abac'.",
+      "references": ["ISO/IEC 27001:2022 Annex A 8.3 (Information access restriction)"]
+    },
+    {
+      "id": "IR-001",
+      "title": "Incident response contact is named",
+      "tiers": ["medium", "high"],
+      "path": "controls.incident_response_contact",
+      "check": "email",
+      "severity": "medium",
+      "remediation": "Add the email address of the on-call team that handles AI incidents as incident_response_contact.",
+      "references": ["ISO/IEC 27001:2022 Annex A 5.24 (Incident management planning and preparation)"]
+    },
+    {
+      "id": "HITL-001",
+      "title": "A human reviews high-impact outputs",
+      "tiers": ["high"],
+      "path": "controls.human_in_the_loop",
+      "check": "is_true",
+      "severity": "critical",
+      "remediation": "Add a human approval step before model output acts on people or records, then set human_in_the_loop to true.",
+      "references": ["OWASP LLM06:2025 Excessive Agency"]
+    },
+    {
+      "id": "DLP-001",
+      "title": "Outputs are filtered for leakage",
+      "tiers": ["high"],
+      "path": "controls.output_filtering",
+      "check": "is_true",
+      "severity": "high",
+      "remediation": "Filter outputs for confidential content before display and set output_filtering to true.",
+      "references": [
+        "ISO/IEC 27001:2022 Annex A 8.12 (Data leakage prevention)",
+        "OWASP LLM02:2025 Sensitive Information Disclosure"
+      ]
+    },
+    {
+      "id": "RT-001",
+      "title": "System has been red-team tested",
+      "tiers": ["high"],
+      "path": "controls.red_team_tested",
+      "check": "is_true",
+      "severity": "high",
+      "remediation": "Run an adversarial test (for example with Promptfoo), record the results and set red_team_tested to true.",
+      "references": ["OWASP LLM01:2025 Prompt Injection"]
+    },
+    {
+      "id": "RT-002",
+      "title": "Red-team test is recent (180 days)",
+      "tiers": ["high"],
+      "path": "controls.red_team_last_run",
+      "check": "date_within_days",
+      "params": {"days": 180},
+      "severity": "high",
+      "remediation": "Repeat the red-team test and set red_team_last_run to its date (YYYY-MM-DD); it must be within 180 days and not in the future.",
+      "references": []
+    },
+    {
+      "id": "RET-001",
+      "title": "Logs are kept for at least 365 days",
+      "tiers": ["high"],
+      "path": "controls.log_retention_days",
+      "check": "min_int",
+      "params": {"min": 365},
+      "severity": "medium",
+      "remediation": "Retain audit logs for at least 365 days and set log_retention_days accordingly.",
+      "references": ["ISO/IEC 27001:2022 Annex A 8.15 (Logging)"]
+    },
+    {
+      "id": "DOC-001",
+      "title": "Model documentation is linked",
+      "tiers": ["medium", "high"],
+      "path": "documentation.model_card_url",
+      "check": "non_empty_string",
+      "severity": "advisory",
+      "remediation": "Publish a model card or system description and add its link as documentation.model_card_url.",
+      "references": []
+    }
+  ]
+}

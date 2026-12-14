@@ -1,0 +1,32 @@
+{
+  "system_name": "Claims-Triage-Assistant",
+  "version": "2.3.0",
+  "description": "Summarises incoming insurance claims and routes them to the right adjuster queue. It never approves or denies a claim on its own.",
+  "owner": "owner@example.com",
+  "risk_tier": "high",
+  "model": {
+    "provider": "example-vendor",
+    "name": "example-llm-large",
+    "hosting": "private-cloud"
+  },
+  "data": {
+    "contains_pii": true,
+    "classification": "confidential"
+  },
+  "controls": {
+    "audit_logging_enabled": true,
+    "log_retention_days": 730,
+    "pii_redaction_active": true,
+    "human_in_the_loop": true,
+    "max_tokens_limit": 2048,
+    "prompt_injection_filter": true,
+    "output_filtering": true,
+    "access_control": "rbac",
+    "red_team_tested": true,
+    "red_team_last_run": "2026-10-20",
+    "incident_response_contact": "security-oncall@example.com"
+  },
+  "documentation": {
+    "model_card_url": "https://example.com/docs/claims-triage-assistant/model-card"
+  }
+}

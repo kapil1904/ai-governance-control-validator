@@ -1,0 +1,28 @@
+{
+  "system_name": "HR-Policy-Assistant",
+  "version": "0.9.1",
+  "description": "Answers employee questions about leave, benefits and HR policy using retrieval over internal documents.",
+  "owner": "owner@example.com",
+  "risk_tier": "high",
+  "model": {
+    "provider": "example-vendor",
+    "name": "example-llm-medium",
+    "hosting": "public-cloud"
+  },
+  "data": {
+    "contains_pii": true,
+    "classification": "confidential"
+  },
+  "controls": {
+    "audit_logging_enabled": true,
+    "log_retention_days": 90,
+    "pii_redaction_active": false,
+    "human_in_the_loop": false,
+    "max_tokens_limit": 16000,
+    "prompt_injection_filter": true,
+    "output_filtering": true,
+    "access_control": "rbac",
+    "red_team_tested": true,
+    "red_team_last_run": "2025-09-01"
+  }
+}
