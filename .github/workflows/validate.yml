@@ -1,0 +1,35 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run unit tests
+        run: python -m pytest
+
+      - name: Compliant manifest must pass (exit code 0)
+        run: python validate_controls.py manifests/pass --as-of 2026-12-14
+
+      - name: Non-compliant manifest must be rejected (exit code 1)
+        run: |
+          set +e
+          python validate_controls.py manifests/fail --as-of 2026-12-14
+          code=$?
+          echo "exit code: $code"
+          test "$code" -eq 1
